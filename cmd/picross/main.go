@@ -20,6 +20,7 @@ Usage:
   picross -puzzle N       play puzzle N (see -list)
   picross -list           list the bundled puzzles
   picross -solve N        print the solution of puzzle N
+  picross -check FILE     validate a puzzle file and prove its solution is unique
 
 Flags:
 `
@@ -40,6 +41,7 @@ func run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 		list     = fs.Bool("list", false, "list the bundled puzzles and exit")
 		puzzle   = fs.Int("puzzle", 0, "start directly on puzzle `N`")
 		solve    = fs.Int("solve", 0, "print the solution of puzzle `N` and exit")
+		check    = fs.String("check", "", "validate puzzle `file` and exit")
 		noColor  = fs.Bool("no-color", false, "disable colours")
 		progress = fs.String("progress-file", "", "progress `path` (default: $PICROSS_PROGRESS or the user config dir)")
 	)
@@ -52,6 +54,10 @@ func run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 	if fs.NArg() > 0 {
 		fmt.Fprintf(stderr, "picross: unexpected argument %q\n", fs.Arg(0))
 		return 2
+	}
+
+	if *check != "" {
+		return runCheck(*check, stdout, stderr)
 	}
 
 	entries, err := puzzles.Load()
