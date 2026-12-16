@@ -5,6 +5,11 @@
 Nonograms (a.k.a. Picross) in your terminal. Fill the grid using only the numbers
 on the edges and a hidden picture appears. No graphics, no dependencies, one static binary.
 
+<p align="center">
+  <img src="docs/screenshot-playing.svg" alt="Solving the Sailboat puzzle with the crosshair cursor" width="48%">
+  <img src="docs/screenshot-solved.svg" alt="The finished picture and the personal best banner" width="48%">
+</p>
+
 ```
 Coffee  7x5  1:34
 
