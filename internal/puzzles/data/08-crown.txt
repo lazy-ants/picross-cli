@@ -1,5 +1,5 @@
 title: Crown
-author: Lazy Ants Agency
+author: Lazy Ants
 color: yellow
 ---
 #....#....#

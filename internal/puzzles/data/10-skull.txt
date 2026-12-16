@@ -1,5 +1,5 @@
 title: Skull
-author: Lazy Ants Agency
+author: Lazy Ants
 color: white
 ---
 .#########.

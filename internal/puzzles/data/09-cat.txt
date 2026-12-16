@@ -1,5 +1,5 @@
 title: Cat
-author: Lazy Ants Agency
+author: Lazy Ants
 color: orange
 ---
 ##.......##

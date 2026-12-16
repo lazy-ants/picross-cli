@@ -1,5 +1,5 @@
 title: Rocket
-author: Lazy Ants Agency
+author: Lazy Ants
 color: cyan
 ---
 ....#....

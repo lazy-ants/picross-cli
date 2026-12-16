@@ -1,5 +1,5 @@
 title: Sailboat
-author: Lazy Ants Agency
+author: Lazy Ants
 color: blue
 ---
 ....#.....

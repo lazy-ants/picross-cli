@@ -1,5 +1,5 @@
 title: Coffee
-author: Lazy Ants Agency
+author: Lazy Ants
 color: brown
 ---
 #####..
