@@ -6,6 +6,12 @@ Nonograms (a.k.a. Picross) in your terminal. Fill the grid using only the number
 on the edges and a hidden picture appears. No graphics, no dependencies, one static binary.
 
 <p align="center">
+  <img src="docs/demo.gif" alt="Solving the Ghost puzzle cell by cell until the picture appears" width="85%">
+</p>
+
+<p align="center"><em>Demo: replaying the stored solution of the Ghost puzzle.</em></p>
+
+<p align="center">
   <img src="docs/screenshot-playing.svg" alt="Solving the Sailboat puzzle with the crosshair cursor" width="48%">
   <img src="docs/screenshot-solved.svg" alt="The finished picture and the personal best banner" width="48%">
 </p>
