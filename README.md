@@ -97,4 +97,4 @@ make check    # gofmt, go vet, go test -race
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT © Lazy Ants
