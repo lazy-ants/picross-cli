@@ -11,6 +11,9 @@ import (
 // ErrOutOfBounds is returned for coordinates outside the board.
 var ErrOutOfBounds = errors.New("position is outside the board")
 
+// ErrNotStraight is returned when a span is neither in one row nor in one column.
+var ErrNotStraight = errors.New("cells are not on one row or column")
+
 // Pos is a board coordinate, 0-based.
 type Pos struct{ R, C int }
 
