@@ -162,3 +162,47 @@ func TestActiveClueIsBold(t *testing.T) {
 		t.Fatalf("row clue under the cursor should be bold: %q", out)
 	}
 }
+
+func TestErrorsAreHiddenUnlessRequested(t *testing.T) {
+	g := newHeart(t)
+	g.Set(0, 0, nonogram.Filled) // wrong: the picture is blank there
+	out := Board(View{Game: g}, Style{})
+	if strings.Contains(out, "!") || strings.Contains(out, "mistake") {
+		t.Fatalf("mistakes leaked while ShowErrors is off:\n%s", out)
+	}
+}
+
+func TestErrorsAreMarkedWithoutColour(t *testing.T) {
+	g := newHeart(t)
+	g.Set(0, 0, nonogram.Filled) // wrong fill
+	g.Set(1, 0, nonogram.Empty)  // wrong empty mark
+	g.Set(1, 1, nonogram.Filled) // correct
+	out := Board(View{Game: g, ShowErrors: true}, Style{})
+	if strings.Count(out, "!") != 2 {
+		t.Fatalf("expected two '!' markers:\n%s", out)
+	}
+	if !strings.Contains(out, "2 mistake(s)") {
+		t.Fatalf("status line should count mistakes:\n%s", out)
+	}
+}
+
+func TestNoMistakesMessage(t *testing.T) {
+	g := newHeart(t)
+	g.Set(1, 1, nonogram.Filled)
+	out := Board(View{Game: g, ShowErrors: true}, Style{})
+	if !strings.Contains(out, "no mistakes") || strings.Contains(out, "!") {
+		t.Fatalf("unexpected output:\n%s", out)
+	}
+}
+
+func TestMistakeColouringBeatsCrosshair(t *testing.T) {
+	g := newHeart(t)
+	g.Set(0, 0, nonogram.Filled)
+	out := Board(View{Game: g, ShowErrors: true, ShowCursor: true, Cursor: game.Pos{R: 0, C: 2}}, Style{On: true})
+	if !strings.Contains(out, BG(errorBG)) {
+		t.Fatalf("a wrong fill should be drawn on a red background: %q", out)
+	}
+	if !strings.Contains(out, "\x1b[1;"+FG(errorFG)+";"+BG(errorBG)+"m") {
+		t.Fatalf("wrong fill must not also receive the crosshair background: %q", out)
+	}
+}

@@ -24,10 +24,18 @@ type View struct {
 	// ShowCursor is set.
 	Cursor     game.Pos
 	ShowCursor bool
+	// ShowErrors highlights marks that contradict the solution.
+	ShowErrors bool
 }
 
 // crosshairBG is the background of the cursor's row and column.
 const crosshairBG = 236
+
+// Colours of a wrong mark: white on red for fills, red text for empty marks.
+const (
+	errorFG = 231
+	errorBG = 160
+)
 
 func clueStrings(clue []int) []string {
 	if len(clue) == 0 {
@@ -67,8 +75,17 @@ func (v View) cellText(r, c int, st Style) string {
 		glyph, codes = " ·", []string{Dim}
 	}
 	pad := " "
+	mistake := v.ShowErrors && v.Game.IsMistake(r, c)
+	if mistake {
+		pad = "!" // visible even without colour
+		if v.Game.At(r, c) == nonogram.Filled {
+			codes = []string{Bold, FG(errorFG), BG(errorBG)}
+		} else {
+			codes = []string{Bold, FG(errorBG)}
+		}
+	}
 	if v.ShowCursor {
-		if r == v.Cursor.R || c == v.Cursor.C {
+		if !mistake && (r == v.Cursor.R || c == v.Cursor.C) {
 			codes = append(codes, BG(crosshairBG))
 		}
 		if r == v.Cursor.R && c == v.Cursor.C {
@@ -146,6 +163,13 @@ func Board(v View, st Style) string {
 	fmt.Fprintf(&b, "\nfilled %d/%d", g.Count(nonogram.Filled), p.Grid.Filled())
 	if v.ShowCursor {
 		fmt.Fprintf(&b, "   row %d, column %d", v.Cursor.R+1, v.Cursor.C+1)
+	}
+	if v.ShowErrors {
+		if n := len(g.Mistakes()); n == 0 {
+			b.WriteString("   no mistakes")
+		} else {
+			b.WriteString("   " + st.Paint(fmt.Sprintf("%d mistake(s)", n), Bold, FG(errorBG)))
+		}
 	}
 	b.WriteByte('\n')
 	return b.String()
