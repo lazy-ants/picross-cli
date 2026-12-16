@@ -18,6 +18,8 @@ type Pos struct{ R, C int }
 type Game struct {
 	Puzzle *nonogram.Puzzle
 	board  nonogram.Board
+	undo   []action
+	redo   []action
 }
 
 // New starts a game with an empty board.
@@ -49,10 +51,12 @@ func (g *Game) Set(r, c int, v nonogram.Cell) (bool, error) {
 	if !g.InBounds(r, c) {
 		return false, ErrOutOfBounds
 	}
-	if g.board[r][c] == v {
+	old := g.board[r][c]
+	if old == v {
 		return false, nil
 	}
 	g.board[r][c] = v
+	g.record(action{{r: r, c: c, from: old, to: v}})
 	return true, nil
 }
 
@@ -80,7 +84,8 @@ func (g *Game) Count(v nonogram.Cell) int {
 	return n
 }
 
-// Reset clears the whole board.
+// Reset clears the whole board and forgets the undo history.
 func (g *Game) Reset() {
 	g.board = nonogram.NewBoard(g.Height(), g.Width())
+	g.undo, g.redo = nil, nil
 }
