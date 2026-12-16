@@ -116,3 +116,49 @@ func TestClueStringsAndPadLeft(t *testing.T) {
 		t.Fatal("padLeft must count runes, not bytes")
 	}
 }
+
+func TestCursorIsABracketWithoutColour(t *testing.T) {
+	g := newHeart(t)
+	out := Board(View{Game: g, Cursor: game.Pos{R: 2, C: 3}, ShowCursor: true}, Style{})
+	if strings.Count(out, "[") != 1 {
+		t.Fatalf("expected exactly one cursor marker:\n%s", out)
+	}
+	lines := strings.Split(out, "\n")
+	// Row 3 is the third grid line (after title, blank, one clue line... heart has 1 clue line).
+	if !strings.Contains(lines[5], "[") {
+		t.Fatalf("cursor marker is not on row 3:\n%s", out)
+	}
+	if !strings.Contains(out, "row 3, column 4") {
+		t.Fatalf("status line should name the cursor position:\n%s", out)
+	}
+}
+
+func TestNoCursorByDefault(t *testing.T) {
+	out := Board(View{Game: newHeart(t)}, Style{})
+	if strings.Contains(out, "[") || strings.Contains(out, "column") {
+		t.Fatalf("cursor drawn although ShowCursor is false:\n%s", out)
+	}
+}
+
+func TestCrosshairColoursRowAndColumn(t *testing.T) {
+	g := newHeart(t)
+	out := Board(View{Game: g, Cursor: game.Pos{R: 1, C: 1}, ShowCursor: true}, Style{On: true})
+	bg := "\x1b[" + BG(crosshairBG)
+	// A 5x5 crosshair covers 5 + 5 - 1 = 9 cells; the cursor cell is also reversed.
+	if n := strings.Count(out, bg) + strings.Count(out, ";"+BG(crosshairBG)); n != 9 {
+		t.Fatalf("crosshair cells = %d, want 9", n)
+	}
+	if n := strings.Count(out, ";"+Reverse+"m"); n != 1 {
+		t.Fatalf("reverse-video cells = %d, want 1", n)
+	}
+	if StripANSI(out) == "" || strings.Contains(StripANSI(out), "[") {
+		t.Fatal("coloured cursor must not use the bracket marker")
+	}
+}
+
+func TestActiveClueIsBold(t *testing.T) {
+	out := Board(View{Game: newHeart(t), Cursor: game.Pos{R: 1, C: 0}, ShowCursor: true}, Style{On: true})
+	if !strings.Contains(out, "\x1b[1m  5\x1b[0m") && !strings.Contains(out, "\x1b[1m5\x1b[0m") {
+		t.Fatalf("row clue under the cursor should be bold: %q", out)
+	}
+}

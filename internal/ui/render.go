@@ -20,7 +20,14 @@ const (
 type View struct {
 	Game    *game.Game
 	Elapsed time.Duration
+	// Cursor is drawn, with a crosshair along its row and column, when
+	// ShowCursor is set.
+	Cursor     game.Pos
+	ShowCursor bool
 }
+
+// crosshairBG is the background of the cursor's row and column.
+const crosshairBG = 236
 
 func clueStrings(clue []int) []string {
 	if len(clue) == 0 {
@@ -59,7 +66,30 @@ func (v View) cellText(r, c int, st Style) string {
 	default:
 		glyph, codes = " ·", []string{Dim}
 	}
-	return st.Paint(" "+glyph, codes...)
+	pad := " "
+	if v.ShowCursor {
+		if r == v.Cursor.R || c == v.Cursor.C {
+			codes = append(codes, BG(crosshairBG))
+		}
+		if r == v.Cursor.R && c == v.Cursor.C {
+			codes = append(codes, Reverse)
+			if !st.On {
+				pad = "[" // without colour the cursor is a bracket before the glyph
+			}
+		}
+	}
+	return st.Paint(pad+glyph, codes...)
+}
+
+// clueStyle emphasises the clue of the cursor's line and dims finished lines.
+func clueStyle(st Style, text string, satisfied, active bool) string {
+	switch {
+	case active:
+		return st.Bold(text)
+	case satisfied:
+		return st.Dim(text)
+	}
+	return text
 }
 
 // Board draws the title, the column clues, the row clues with the grid, and a
@@ -93,9 +123,7 @@ func Board(v View, st Style) string {
 				text = strs[idx]
 			}
 			text = padLeft(text, cellWidth)
-			if g.ColSatisfied(c) {
-				text = st.Dim(text)
-			}
+			text = clueStyle(st, text, g.ColSatisfied(c), v.ShowCursor && c == v.Cursor.C)
 			b.WriteString(text)
 		}
 		b.WriteByte('\n')
@@ -106,9 +134,7 @@ func Board(v View, st Style) string {
 			b.WriteByte('\n')
 		}
 		label := padLeft(rowTexts[r], leftW)
-		if g.RowSatisfied(r) {
-			label = st.Dim(label)
-		}
+		label = clueStyle(st, label, g.RowSatisfied(r), v.ShowCursor && r == v.Cursor.R)
 		b.WriteString(label + " ")
 		for c := 0; c < w; c++ {
 			b.WriteString(gap(c))
@@ -117,6 +143,10 @@ func Board(v View, st Style) string {
 		b.WriteByte('\n')
 	}
 
-	fmt.Fprintf(&b, "\nfilled %d/%d\n", g.Count(nonogram.Filled), p.Grid.Filled())
+	fmt.Fprintf(&b, "\nfilled %d/%d", g.Count(nonogram.Filled), p.Grid.Filled())
+	if v.ShowCursor {
+		fmt.Fprintf(&b, "   row %d, column %d", v.Cursor.R+1, v.Cursor.C+1)
+	}
+	b.WriteByte('\n')
 	return b.String()
 }
