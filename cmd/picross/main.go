@@ -2,6 +2,7 @@
 package main
 
 import (
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -106,9 +107,9 @@ func run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "picross: %v\n", err)
 		return 1
 	}
-	prog, err := game.Load(path)
-	if err != nil {
-		fmt.Fprintf(stderr, "picross: %v (starting with empty progress)\n", err)
+	prog, ok := loadForPlay(path, stderr)
+	if !ok {
+		return 1
 	}
 	opt := ui.Options{Entries: entries, Progress: prog, ProgressPath: path, Start: start, Style: st}
 	if err := ui.Run(stdin, stdout, opt); err != nil {
@@ -116,6 +117,26 @@ func run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 		return 1
 	}
 	return 0
+}
+
+// loadForPlay loads the progress of a session that will save it again. A damaged
+// file is moved aside first; if that fails the game does not start, because
+// saving would destroy it.
+func loadForPlay(path string, stderr io.Writer) (*game.Progress, bool) {
+	prog, err := game.Load(path)
+	switch {
+	case err == nil:
+	case errors.Is(err, game.ErrCorrupt):
+		backup, moveErr := game.SetAside(path)
+		if moveErr != nil {
+			fmt.Fprintf(stderr, "picross: %v\npicross: cannot move it aside: %v\n", err, moveErr)
+			return nil, false
+		}
+		fmt.Fprintf(stderr, "picross: %v\npicross: kept it as %s, starting with empty progress\n", err, backup)
+	default:
+		fmt.Fprintf(stderr, "picross: %v (starting with empty progress)\n", err)
+	}
+	return prog, true
 }
 
 // progressPath resolves where progress lives: the flag wins, then the default.

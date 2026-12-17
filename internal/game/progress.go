@@ -17,6 +17,23 @@ const EnvProgressFile = "PICROSS_PROGRESS"
 
 const progressVersion = 1
 
+// ErrCorrupt marks a progress file that was read but could not be decoded.
+var ErrCorrupt = errors.New("corrupt progress file")
+
+// SetAside renames a damaged progress file so that the next Save cannot destroy
+// it. Earlier backups are never overwritten. It returns the new name.
+func SetAside(path string) (string, error) {
+	backup := path + ".corrupt"
+	for n := 1; ; n++ {
+		if _, err := os.Lstat(backup); errors.Is(err, fs.ErrNotExist) {
+			return backup, os.Rename(path, backup)
+		} else if err != nil {
+			return "", err
+		}
+		backup = fmt.Sprintf("%s.corrupt.%d", path, n)
+	}
+}
+
 // Record is what is remembered about one puzzle.
 type Record struct {
 	Solved         bool     `json:"solved,omitempty"`
@@ -61,7 +78,7 @@ func Load(path string) (*Progress, error) {
 	}
 	p := NewProgress()
 	if err := json.Unmarshal(data, p); err != nil {
-		return NewProgress(), fmt.Errorf("%s: %w", path, err)
+		return NewProgress(), fmt.Errorf("%s: %w: %w", path, ErrCorrupt, err)
 	}
 	if p.Puzzles == nil {
 		p.Puzzles = map[string]Record{}

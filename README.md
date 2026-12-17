@@ -79,6 +79,7 @@ picross -solve 7     # print the solution (spoilers!)
 The row and column under the cursor are highlighted, and a clue turns dim once its line
 matches. Progress, unfinished boards and best times are saved to
 `<user config dir>/picross-cli/progress.json` (override with `-progress-file` or `PICROSS_PROGRESS`).
+A damaged progress file is kept as `progress.json.corrupt` instead of being overwritten.
 Colours follow [`NO_COLOR`](https://no-color.org) and can be switched off with `-no-color`.
 
 ## Adding puzzles
