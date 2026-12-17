@@ -58,6 +58,7 @@ Requires Go 1.22+ and a Unix-like terminal (`stty` is used for raw input).
 ```sh
 picross              # menu with all puzzles
 picross -puzzle 7    # jump straight into puzzle 7
+picross -file my.txt # play your own puzzle
 picross -list        # list puzzles, marking the ones you solved
 picross -solve 7     # print the solution (spoilers!)
 ```
@@ -83,7 +84,9 @@ Colours follow [`NO_COLOR`](https://no-color.org) and can be switched off with `
 ## Adding puzzles
 
 Puzzles are plain text files in `internal/puzzles/data`. See [CONTRIBUTING.md](CONTRIBUTING.md);
-`picross -check my-puzzle.txt` proves that your puzzle has a unique solution.
+`picross -check my-puzzle.txt` proves that your puzzle has a unique solution, and
+`picross -file my-puzzle.txt` plays it without rebuilding. Ambiguous puzzles are refused. Progress is
+saved by the puzzle's clues, so renaming the file keeps it.
 
 ## Layout
 

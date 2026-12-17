@@ -18,6 +18,7 @@ const usage = `picross - nonograms in your terminal
 Usage:
   picross                 pick a puzzle from the menu
   picross -puzzle N       play puzzle N (see -list)
+  picross -file FILE      play your own puzzle file
   picross -list           list the bundled puzzles
   picross -solve N        print the solution of puzzle N
   picross -check FILE     validate a puzzle file and prove its solution is unique
@@ -42,6 +43,7 @@ func run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 		puzzle   = fs.Int("puzzle", 0, "start directly on puzzle `N`")
 		solve    = fs.Int("solve", 0, "print the solution of puzzle `N` and exit")
 		check    = fs.String("check", "", "validate puzzle `file` and exit")
+		file     = fs.String("file", "", "play the puzzle in `file`")
 		noColor  = fs.Bool("no-color", false, "disable colours")
 		progress = fs.String("progress-file", "", "progress `path` (default: $PICROSS_PROGRESS or the user config dir)")
 	)
@@ -56,6 +58,10 @@ func run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 		return 2
 	}
 
+	if *file != "" && (*puzzle != 0 || *solve != 0 || *list || *check != "") {
+		fmt.Fprintln(stderr, "picross: -file cannot be combined with -puzzle, -solve, -list or -check")
+		return 2
+	}
 	if *check != "" {
 		return runCheck(*check, stdout, stderr)
 	}
@@ -75,6 +81,14 @@ func run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 	}
 
 	start := -1
+	if *file != "" {
+		entry, err := loadFile(*file)
+		if err != nil {
+			fmt.Fprintf(stderr, "picross: %v\n", err)
+			return 2
+		}
+		entries, start = []puzzles.Entry{entry}, 0
+	}
 	if *puzzle != 0 {
 		idx, ok := indexOf(entries, *puzzle)
 		if !ok {
