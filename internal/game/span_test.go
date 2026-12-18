@@ -88,3 +88,15 @@ func TestSetSpanErrors(t *testing.T) {
 		t.Error("failed spans must not touch the history")
 	}
 }
+
+func TestSetSpanClearIsOneUndoStep(t *testing.T) {
+	g := newHeart(t)
+	g.SetSpan(Pos{2, 0}, Pos{2, 4}, nonogram.Filled)
+	g.SetSpan(Pos{2, 1}, Pos{2, 3}, nonogram.Unknown)
+	if _, ok := g.Undo(); !ok || g.Count(nonogram.Filled) != 5 {
+		t.Fatalf("one undo must restore the whole cleared span, filled = %d", g.Count(nonogram.Filled))
+	}
+	if _, ok := g.Undo(); !ok || g.Count(nonogram.Filled) != 0 {
+		t.Fatal("the next undo must revert the original fill")
+	}
+}
