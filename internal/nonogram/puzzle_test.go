@@ -84,3 +84,14 @@ func TestColorNamesSortedAndComplete(t *testing.T) {
 		}
 	}
 }
+
+// Notepad on Windows saves UTF-8 files with a byte order mark.
+func TestParseIgnoresAByteOrderMark(t *testing.T) {
+	p, err := Parse("\xef\xbb\xbf" + heartText)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.Title != "Heart" || p.Width() != 5 || p.Height() != 5 {
+		t.Fatalf("got %q %dx%d", p.Title, p.Width(), p.Height())
+	}
+}

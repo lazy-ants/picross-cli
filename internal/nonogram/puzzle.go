@@ -51,6 +51,7 @@ type Puzzle struct {
 // Lines in the header that start with '#' are comments. The picture uses
 // '#' for filled and '.' for empty squares; clues are derived from it.
 func Parse(text string) (*Puzzle, error) {
+	text = strings.TrimPrefix(text, "\ufeff") // a UTF-8 byte order mark, as Windows editors write
 	lines := strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n")
 	sep := -1
 	for i, l := range lines {
