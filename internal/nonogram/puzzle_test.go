@@ -95,3 +95,24 @@ func TestParseIgnoresAByteOrderMark(t *testing.T) {
 		t.Fatalf("got %q %dx%d", p.Title, p.Width(), p.Height())
 	}
 }
+
+// Files saved by classic Mac editors end every line with a lone CR.
+func TestParseAcceptsALoneCRAsLineTerminator(t *testing.T) {
+	p, err := Parse(strings.ReplaceAll(heartText, "\n", "\r"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.Title != "Heart" || p.Width() != 5 || p.Height() != 5 {
+		t.Fatalf("got %q %dx%d", p.Title, p.Width(), p.Height())
+	}
+}
+
+func TestParseColorNameIsCaseInsensitive(t *testing.T) {
+	p, err := Parse("title: X\ncolor: Red\n---\n#")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.Color != "red" {
+		t.Fatalf("color = %q, want red", p.Color)
+	}
+}

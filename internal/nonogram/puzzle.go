@@ -52,7 +52,8 @@ type Puzzle struct {
 // '#' for filled and '.' for empty squares; clues are derived from it.
 func Parse(text string) (*Puzzle, error) {
 	text = strings.TrimPrefix(text, "\ufeff") // a UTF-8 byte order mark, as Windows editors write
-	lines := strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n")
+	// A line ends with CRLF, LF or, in files saved by classic Mac editors, a lone CR.
+	lines := strings.Split(strings.NewReplacer("\r\n", "\n", "\r", "\n").Replace(text), "\n")
 	sep := -1
 	for i, l := range lines {
 		if strings.TrimSpace(l) == "---" {
@@ -81,6 +82,7 @@ func Parse(text string) (*Puzzle, error) {
 		case "author":
 			p.Author = val
 		case "color":
+			val = strings.ToLower(val) // "Red" is as good as "red"
 			if _, ok := Palette[val]; !ok {
 				return nil, fmt.Errorf("line %d: unknown color %q (use one of %s)", i+1, val, strings.Join(ColorNames(), ", "))
 			}
