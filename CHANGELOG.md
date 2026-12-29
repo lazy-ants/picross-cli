@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 ### Added
 - `-check` tells whether a puzzle can be solved one row or column at a time.
