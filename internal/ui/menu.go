@@ -15,6 +15,7 @@ type Menu struct {
 	Entries  []puzzles.Entry
 	Progress *game.Progress
 	Cursor   int
+	Size     SizeFunc // nil means any size will do
 }
 
 // Handle applies a key. choice is the index of the chosen puzzle, or -1.
@@ -47,7 +48,7 @@ func (m *Menu) status(e puzzles.Entry, st Style) string {
 	return ""
 }
 
-// Render draws the list and, for a solved puzzle under the cursor, its picture.
+// Render draws the list and, next to it, the picture of a solved puzzle under the cursor.
 func (m *Menu) Render(st Style) string {
 	var b strings.Builder
 	solved := 0
@@ -59,6 +60,7 @@ func (m *Menu) Render(st Style) string {
 		}
 	}
 	fmt.Fprintf(&b, "%s  %d/%d solved\n\n", st.Bold("picross"), solved, len(m.Entries))
+	var list []string
 	for i, e := range m.Entries {
 		line := fmt.Sprintf("%02d  %-*s  %2dx%-2d  %s", e.ID, titleW, e.Title, e.Width(), e.Height(), m.status(e, st))
 		if i == m.Cursor {
@@ -66,11 +68,14 @@ func (m *Menu) Render(st Style) string {
 		} else {
 			line = "  " + line
 		}
-		b.WriteString(line + "\n")
+		list = append(list, line)
 	}
 	if sel := m.Entries[m.Cursor]; m.Progress.Solved(sel.Slug) {
-		b.WriteString("\n" + Picture(sel.Puzzle, st))
+		// Beside the list, not below: together they would not fit 24 rows.
+		picture := strings.Split(strings.TrimSuffix(Picture(sel.Puzzle, st), "\n"), "\n")
+		list = beside(list, picture)
 	}
+	b.WriteString(strings.Join(list, "\n") + "\n")
 	b.WriteString("\n" + st.Dim("↑/↓ select · enter play · q quit") + "\n")
 	return b.String()
 }
@@ -79,7 +84,7 @@ func (m *Menu) Render(st Style) string {
 // quits (-1). Closed input counts as quitting.
 func (m *Menu) Loop(keys <-chan Key, out io.Writer, st Style) (int, error) {
 	for {
-		if _, err := io.WriteString(out, Frame(m.Render(st))); err != nil {
+		if _, err := io.WriteString(out, Frame(Fit(m.Render(st), 0, m.Size))); err != nil {
 			return -1, err
 		}
 		k, ok := <-keys

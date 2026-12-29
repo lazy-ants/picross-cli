@@ -20,7 +20,8 @@ const (
 	ActionQuit
 )
 
-const helpLine = "arrows/WASD move · space fill · x mark · c clear · v span · h hint · e errors · u/y undo/redo · q menu"
+// helpLine has to fit 80 columns; the README lists every key.
+const helpLine = "arrows  space fill  x mark  c clear  v span  h hint  e errors  u undo  q menu"
 
 // Session is one puzzle being played: the game, its clock and the UI state
 // (cursor, pending span anchor, messages). Handle and Render are pure with
@@ -34,6 +35,7 @@ type Session struct {
 	Message    string
 	Solved     bool
 	NewBest    bool
+	Size       SizeFunc // nil means any size will do
 
 	anchor       *game.Pos
 	confirmReset bool
@@ -98,7 +100,7 @@ func (s *Session) Handle(k Key) Action {
 		} else {
 			a := s.Cursor
 			s.anchor = &a
-			s.Message = "span start set: move along a row or column, then fill (space), mark (x) or clear (c)"
+			s.Message = "span start set: move along a row or column, then press space, x or c"
 		}
 	case KeyUndo:
 		if p, ok := s.Game.Undo(); ok {
@@ -204,6 +206,14 @@ func (s *Session) Persist(prog *game.Progress) {
 	cur, _ := prog.Best(s.Slug)
 	s.NewBest = had && cur < prev
 	s.persisted = true
+}
+
+// minCols is the narrowest terminal that shows the whole playing field.
+func (s *Session) minCols() int {
+	if s.Solved {
+		return 2 * s.Game.Width()
+	}
+	return screenWidth(Board(View{Game: s.Game}, Style{}))
 }
 
 // Render returns the current screen.

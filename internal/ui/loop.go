@@ -70,7 +70,7 @@ func quitOn(stop <-chan os.Signal, keys <-chan Key) <-chan Key {
 func PlayLoop(s *Session, keys <-chan Key, ticks <-chan time.Time, out io.Writer, st Style, save func(*Session)) (Action, error) {
 	wasSolved := s.Solved
 	for {
-		if _, err := io.WriteString(out, Frame(s.Render(st))); err != nil {
+		if _, err := io.WriteString(out, Frame(Fit(s.Render(st), s.minCols(), s.Size))); err != nil {
 			if save != nil {
 				save(s)
 			}

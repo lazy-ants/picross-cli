@@ -11,9 +11,10 @@ import (
 )
 
 // Escape sequences to enter and leave the alternate screen with a hidden cursor.
+// Line wrapping is off meanwhile: a wrapped line would push the rest down a row.
 const (
-	EnterScreen = "\x1b[?1049h\x1b[?25l\x1b[2J"
-	LeaveScreen = "\x1b[?25h\x1b[?1049l"
+	EnterScreen = "\x1b[?1049h\x1b[?25l\x1b[?7l\x1b[2J"
+	LeaveScreen = "\x1b[?7h\x1b[?25h\x1b[?1049l"
 )
 
 // IsTerminal reports whether f is a terminal. A character-device check alone

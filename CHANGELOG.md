@@ -5,6 +5,10 @@
 ### Fixed
 - Closing the terminal window or ending the program with a signal no longer loses the unfinished board
   or leaves the terminal in raw mode.
+- Everything fits a standard 80x24 terminal. On Rocket, Sword and in the menu with a solved puzzle
+  selected the top of the screen, with the column clues, was scrolled away. The picture is now shown
+  beside the menu, spacer lines are dropped when rows are short, and a terminal that is still too small
+  gets a message with the size it needs.
 
 ## 0.2.0
 
