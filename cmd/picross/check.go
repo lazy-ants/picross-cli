@@ -39,6 +39,11 @@ func runCheck(path string, stdout, stderr io.Writer) int {
 	switch {
 	case err == nil:
 		fmt.Fprintln(stdout, "OK: the clues have exactly one solution")
+		if nonogram.LineSolvable(p) {
+			fmt.Fprintln(stdout, "logic: one row or column at a time is enough")
+		} else {
+			fmt.Fprintln(stdout, "logic: hard, some steps need several rows and columns together")
+		}
 		return exitUnique
 	case errors.As(err, &amb):
 		fmt.Fprintf(stdout, "AMBIGUOUS: %v\n", err)

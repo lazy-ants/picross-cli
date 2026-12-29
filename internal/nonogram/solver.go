@@ -2,6 +2,14 @@ package nonogram
 
 import "slices"
 
+// LineSolvable reports whether the puzzle can be finished looking at one row or
+// column at a time. A unique puzzle that is not line solvable still needs no
+// guess, but some steps have to combine several lines.
+func LineSolvable(p *Puzzle) bool {
+	b := NewBoard(p.Height(), p.Width())
+	return Propagate(p.RowClues, p.ColClues, b) && b.Complete()
+}
+
 // Propagate applies SolveLine to every row and column of b, over and over,
 // until nothing changes. It reports false if some line contradicts its clue.
 // Cells of b are updated in place.

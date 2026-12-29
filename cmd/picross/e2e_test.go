@@ -25,6 +25,10 @@ func TestShippedPuzzlesPassCheckAndSolveEndToEnd(t *testing.T) {
 			if code != 0 || !strings.Contains(out, "OK") {
 				t.Fatalf("-check exit %d\nstdout: %s\nstderr: %s", code, out, errOut)
 			}
+			// The README names the only puzzle that takes more than single lines.
+			if hard := strings.Contains(out, "logic: hard"); hard != (e.Title == "Crown") {
+				t.Fatalf("hard = %v, the README says otherwise:\n%s", hard, out)
+			}
 
 			code, out, _ = runCLI(t, "-solve", strconv.Itoa(e.ID), "-no-color")
 			if code != 0 {

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- `-check` tells whether a puzzle can be solved one row or column at a time.
+
 ### Fixed
 - Closing the terminal window or ending the program with a signal no longer loses the unfinished board
   or leaves the terminal in raw mode.
@@ -9,6 +12,7 @@
   selected the top of the screen, with the column clues, was scrolled away. The picture is now shown
   beside the menu, spacer lines are dropped when rows are short, and a terminal that is still too small
   gets a message with the size it needs.
+- The README claimed that single lines are always enough; Crown needs more.
 
 ## 0.2.0
 

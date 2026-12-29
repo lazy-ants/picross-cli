@@ -30,13 +30,16 @@ Coffee  7x5  1:34
 filled 12/19   row 4, column 3
 ```
 
+The game fits a standard 80x24 terminal.
+
 ## Rules
 
 - Each number is a run of consecutive filled squares in that row or column.
 - Several numbers mean several runs, in that order, separated by at least one empty square.
 - `0` means the line is empty.
 - Every bundled puzzle has **exactly one** solution, proven by the solver in the test suite,
-  so you never need to guess: there is always a line of pure logic to the next square.
+  so you never need to guess. A single row or column always proves the next square, except in
+  Crown: there some steps combine several lines, and a hint reveals the square instead of explaining it.
 
 ## Install
 
@@ -85,7 +88,8 @@ Colours follow [`NO_COLOR`](https://no-color.org) and can be switched off with `
 ## Adding puzzles
 
 Puzzles are plain text files in `internal/puzzles/data`. See [CONTRIBUTING.md](CONTRIBUTING.md);
-`picross -check my-puzzle.txt` proves that your puzzle has a unique solution, and
+`picross -check my-puzzle.txt` proves that your puzzle has a unique solution and tells
+whether single rows and columns are enough to solve it, and
 `picross -file my-puzzle.txt` plays it without rebuilding. Ambiguous puzzles are refused. Progress is
 saved by the puzzle's clues, so renaming the file keeps it.
 

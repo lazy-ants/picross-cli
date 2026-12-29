@@ -91,3 +91,23 @@ func TestBoardHelpers(t *testing.T) {
 		t.Fatalf("Col = %v", got)
 	}
 }
+
+func TestLineSolvable(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		rows []string
+		want bool
+	}{
+		{"heart", []string{".#.#.", "#####", "#####", ".###.", "..#.."}, true},
+		{"ambiguous", []string{"#.", ".#"}, false},
+	} {
+		g, err := ParseGrid(tc.rows)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p := &Puzzle{Grid: g, RowClues: g.RowClues(), ColClues: g.ColClues()}
+		if got := LineSolvable(p); got != tc.want {
+			t.Errorf("%s: LineSolvable = %v, want %v", tc.name, got, tc.want)
+		}
+	}
+}
