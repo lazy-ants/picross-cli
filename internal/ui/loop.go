@@ -3,6 +3,7 @@ package ui
 import (
 	"bufio"
 	"io"
+	"os"
 	"strings"
 	"time"
 )
@@ -41,14 +42,38 @@ func ReadKeys(in io.Reader) <-chan Key {
 	return ch
 }
 
+// quitOn passes keys through and adds KeyQuit for every signal on stop.
+func quitOn(stop <-chan os.Signal, keys <-chan Key) <-chan Key {
+	ch := make(chan Key)
+	go func() {
+		defer close(ch)
+		for {
+			select {
+			case <-stop:
+				ch <- KeyQuit
+			case k, ok := <-keys:
+				if !ok {
+					return
+				}
+				ch <- k
+			}
+		}
+	}()
+	return ch
+}
+
 // PlayLoop drives a session: it draws, then waits for a key or a clock tick
 // (which just redraws the timer). save, if not nil, is called whenever the
 // player leaves and the moment the puzzle gets solved, so progress is never
-// lost. It returns when the session asks to leave or the input ends.
+// lost. It returns when the session asks to leave, the input ends or the
+// screen cannot be written any more, as when the terminal window was closed.
 func PlayLoop(s *Session, keys <-chan Key, ticks <-chan time.Time, out io.Writer, st Style, save func(*Session)) (Action, error) {
 	wasSolved := s.Solved
 	for {
 		if _, err := io.WriteString(out, Frame(s.Render(st))); err != nil {
+			if save != nil {
+				save(s)
+			}
 			return ActionQuit, err
 		}
 		select {

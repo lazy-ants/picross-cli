@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	"github.com/lazy-ants/picross-cli/internal/game"
@@ -24,19 +26,24 @@ type Options struct {
 }
 
 // Run takes over the terminal behind in/out: raw mode, alternate screen, the
-// menu and the games. It restores the terminal on every exit path.
+// menu and the games. It restores the terminal on every exit path. Closing the
+// terminal window or a termination signal counts as quitting, so the board is
+// saved then too.
 func Run(in *os.File, out io.Writer, opt Options) error {
 	restore, err := RawMode(in)
 	if err != nil {
 		return err
 	}
 	defer restore()
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
+	defer signal.Stop(stop)
 	fmt.Fprint(out, EnterScreen)
 	defer fmt.Fprint(out, LeaveScreen)
 
 	ticker := time.NewTicker(time.Second)
 	defer ticker.Stop()
-	return runScreens(ReadKeys(in), ticker.C, out, opt)
+	return runScreens(quitOn(stop, ReadKeys(in)), ticker.C, out, opt)
 }
 
 // runScreens is Run without the terminal: it only talks to channels and a

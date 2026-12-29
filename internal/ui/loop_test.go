@@ -2,6 +2,7 @@ package ui
 
 import (
 	"bytes"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -104,5 +105,32 @@ func TestReadKeysSkipsUnknownAndCloses(t *testing.T) {
 	}
 	if len(got) != 2 || got[0] != KeyUp || got[1] != KeyMenu {
 		t.Fatalf("keys = %v", got)
+	}
+}
+
+func TestPlayLoopSavesWhenTheScreenIsGone(t *testing.T) {
+	s, _ := newSession(t)
+	saves := 0
+	if _, err := PlayLoop(s, nil, nil, failingWriter{}, Style{}, func(*Session) { saves++ }); err == nil || saves != 1 {
+		t.Fatalf("err=%v saves=%d, want an error and one save", err, saves)
+	}
+}
+
+func TestQuitOnTurnsASignalIntoQuit(t *testing.T) {
+	stop := make(chan os.Signal, 1)
+	keys := make(chan Key)
+	got := quitOn(stop, keys)
+
+	keys <- KeyFill
+	if k := <-got; k != KeyFill {
+		t.Fatalf("key = %v, want it passed through", k)
+	}
+	stop <- os.Interrupt // while no key is pressed
+	if k := <-got; k != KeyQuit {
+		t.Fatalf("key = %v, want KeyQuit", k)
+	}
+	close(keys)
+	if _, ok := <-got; ok {
+		t.Fatal("the end of input must be passed on")
 	}
 }

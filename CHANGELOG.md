@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Closing the terminal window or ending the program with a signal no longer loses the unfinished board
+  or leaves the terminal in raw mode.
+
 ## 0.2.0
 
 ### Added
