@@ -2,6 +2,9 @@
 
 ## 0.4.0
 
+### Added
+- Letter keys work on the Russian and Ukrainian keyboard layouts. They did nothing there, `q` included.
+
 ### Fixed
 - A progress file that exists but cannot be read, for example because it belongs to another user, is no longer
   replaced with empty progress. The game says so and does not start.

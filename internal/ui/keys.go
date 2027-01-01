@@ -1,6 +1,9 @@
 package ui
 
-import "bufio"
+import (
+	"bufio"
+	"unicode"
+)
 
 // Key is a decoded key press.
 type Key int
@@ -27,15 +30,36 @@ const (
 	KeyQuit // ctrl-c
 )
 
+// cyrillic maps the letters of the Russian and Ukrainian layouts to the Latin
+// letter on the same physical key, so that the game works without switching.
+var cyrillic = map[rune]rune{
+	'й': 'q', 'ц': 'w', 'у': 'e', 'к': 'r', 'н': 'y', 'г': 'u',
+	'ф': 'a', 'ы': 's', 'і': 's', 'в': 'd', 'р': 'h',
+	'я': 'z', 'ч': 'x', 'с': 'c', 'м': 'v',
+}
+
+// latinKey returns the Latin letter of a Cyrillic key, in the same case, and
+// every other character as it is.
+func latinKey(r rune) rune {
+	l, ok := cyrillic[unicode.ToLower(r)]
+	switch {
+	case !ok:
+		return r
+	case unicode.IsUpper(r):
+		return unicode.ToUpper(l)
+	}
+	return l
+}
+
 // ReadKey blocks until one key press is available and decodes it. Unknown
 // input yields KeyNone. A lone ESC is only recognised when no further bytes
 // are already buffered, which is how terminals deliver the plain Escape key.
 func ReadKey(r *bufio.Reader) (Key, error) {
-	b, err := r.ReadByte()
+	ch, _, err := r.ReadRune()
 	if err != nil {
 		return KeyNone, err
 	}
-	switch b {
+	switch latinKey(ch) {
 	case 0x1b:
 		return readEscape(r), nil
 	case ' ', 'z', 'Z':

@@ -3,6 +3,7 @@ package ui
 import (
 	"bufio"
 	"io"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -59,5 +60,40 @@ func TestReadKeyEOF(t *testing.T) {
 	// A truncated escape sequence must not hang or panic.
 	if got := decode(t, "\x1b["); got != KeyNone {
 		t.Fatalf("truncated sequence decoded as %v", got)
+	}
+}
+
+// The same physical keys on a Cyrillic layout, next to what they are on a Latin one.
+func TestReadKeyOnCyrillicLayouts(t *testing.T) {
+	latin := []rune("zxcuyhevwasdqZXCUYHEVWASDQR")
+	for _, layout := range []struct{ name, keys string }{
+		{"Russian", "ячсгнруМцфывйЯЧСГНРУМЦФЫВЙК"},
+		{"Ukrainian", "ячсгнруМцфівйЯЧСГНРУМЦФІВЙК"},
+	} {
+		for i, r := range []rune(layout.keys) {
+			if got, want := decode(t, string(r)), decode(t, string(latin[i])); got != want {
+				t.Errorf("%s %q = %v, want %v as for %q", layout.name, r, got, want, latin[i])
+			}
+		}
+	}
+	for _, in := range []string{"к", "ж", "é", "\xd1", "\xff"} {
+		if got := decode(t, in); got != KeyNone {
+			t.Errorf("ReadKey(%q) = %v, want none", in, got)
+		}
+	}
+}
+
+func TestReadKeyTakesAWholeCharacter(t *testing.T) {
+	r := bufio.NewReader(strings.NewReader("жч\xd1x"))
+	var got []Key
+	for {
+		k, err := ReadKey(r)
+		if err != nil {
+			break
+		}
+		got = append(got, k)
+	}
+	if want := []Key{KeyNone, KeyMark, KeyNone, KeyMark}; !slices.Equal(got, want) {
+		t.Fatalf("got %v, want %v", got, want)
 	}
 }

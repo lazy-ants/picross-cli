@@ -79,6 +79,8 @@ picross -solve 7     # print the solution (spoilers!)
 | `R` (twice) | clear the board |
 | `q` / `esc` | back to the menu, `ctrl-c` quits |
 
+Letter keys also work on the Russian and Ukrainian layouts, by their position on the keyboard.
+
 The row and column under the cursor are highlighted, and a clue turns dim once its line
 matches. Progress, unfinished boards and best times are saved to
 `<user config dir>/picross-cli/progress.json` (override with `-progress-file` or `PICROSS_PROGRESS`).
