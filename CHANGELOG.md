@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+### Fixed
+- A progress file that exists but cannot be read, for example because it belongs to another user, is no longer
+  replaced with empty progress. The game says so and does not start.
+
 ## 0.3.0
 
 ### Added

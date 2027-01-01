@@ -121,7 +121,7 @@ func run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 
 // loadForPlay loads the progress of a session that will save it again. A damaged
 // file is moved aside first; if that fails the game does not start, because
-// saving would destroy it.
+// saving would destroy it. The same goes for a file that cannot be read.
 func loadForPlay(path string, stderr io.Writer) (*game.Progress, bool) {
 	prog, err := game.Load(path)
 	switch {
@@ -134,7 +134,8 @@ func loadForPlay(path string, stderr io.Writer) (*game.Progress, bool) {
 		}
 		fmt.Fprintf(stderr, "picross: %v\npicross: kept it as %s, starting with empty progress\n", err, backup)
 	default:
-		fmt.Fprintf(stderr, "picross: %v (starting with empty progress)\n", err)
+		fmt.Fprintf(stderr, "picross: cannot read the saved progress: %v\npicross: playing would replace it; fix the file or choose another with -progress-file\n", err)
+		return nil, false
 	}
 	return prog, true
 }

@@ -57,3 +57,33 @@ func TestGoodAndMissingProgressAreLeftAlone(t *testing.T) {
 		t.Fatalf("unexpected backup: %v", err)
 	}
 }
+
+func TestUnreadableProgressIsNotReplaced(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "progress.json")
+	const content = `{"version":1,"puzzles":{"heart":{"solved":true,"best_seconds":9}}}`
+	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(path, 0); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.ReadFile(path); err == nil {
+		t.Skip("this user can read every file")
+	}
+	var errOut bytes.Buffer
+	// What the game does: load, play, save.
+	if prog, ok := loadForPlay(path, &errOut); ok {
+		if err := prog.Save(path); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Chmod(path, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got := read(t, path); got != content {
+		t.Fatalf("saved progress was replaced by %q", got)
+	}
+	if !strings.Contains(errOut.String(), path) || !strings.Contains(errOut.String(), "-progress-file") {
+		t.Fatalf("stderr = %q", errOut.String())
+	}
+}
